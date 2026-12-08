@@ -110,6 +110,32 @@ export default function App() {
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("iso_speed");
 
+  const [fullscreenPlot, setFullscreenPlot] = useState(null); // "plot1" | "plot2" | null
+
+  const getPlotConfig = (plotKey) => ({
+    responsive: true,
+    displayModeBar: true,
+    displaylogo: false,
+    toImageButtonOptions: {
+      format: "png",
+      filename: `${cfg.vessel_name.replace(/\s+/g, "_")}_${plotKey}`,
+      height: 850,
+      width: 1300,
+      scale: 2,
+    },
+    modeBarButtonsToAdd: [
+      {
+        name: "View fullscreen",
+        icon: {
+          width: 24,
+          height: 24,
+          path: "M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4z",
+        },
+        click: () => setFullscreenPlot((prev) => (prev === plotKey ? null : plotKey)),
+      },
+    ],
+  });
+
   const runCalculation = async (currentCfg = cfg) => {
     setError("");
     try {
@@ -619,8 +645,22 @@ export default function App() {
         {/* STEP 3A & 3B: DUAL PLOTS */}
         {results && (
           <>
-            <div style={{ ...box, marginBottom: 20 }}>
-              <Plot data={results.fig_plot1.data} layout={results.fig_plot1.layout} style={{ width: "100%" }} useResizeHandler />
+            <div style={fullscreenPlot === "plot1" ? fullscreenBox : { ...box, marginBottom: 20 }}>
+              {fullscreenPlot === "plot1" && (
+                <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+                  <button onClick={() => setFullscreenPlot(null)} style={btnSmall}>✕ Exit Fullscreen</button>
+                </div>
+              )}
+              <Plot
+                data={results.fig_plot1.data}
+                layout={{
+                  ...results.fig_plot1.layout,
+                  height: fullscreenPlot === "plot1" ? window.innerHeight - 90 : 620,
+                }}
+                config={getPlotConfig("plot1")}
+                style={{ width: "100%" }}
+                useResizeHandler
+              />
             </div>
 
             {results.plots_are_identical ? (
@@ -628,8 +668,22 @@ export default function App() {
                 ⚠️ Plot 1 and Plot 2 share identical settings—duplicate plot skipped. Adjust Plot 1 or Plot 2 in the sidebar to compare.
               </div>
             ) : (
-              <div style={{ ...box, marginBottom: 20 }}>
-                <Plot data={results.fig_plot2.data} layout={results.fig_plot2.layout} style={{ width: "100%" }} useResizeHandler />
+              <div style={fullscreenPlot === "plot2" ? fullscreenBox : { ...box, marginBottom: 20 }}>
+                {fullscreenPlot === "plot2" && (
+                  <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+                    <button onClick={() => setFullscreenPlot(null)} style={btnSmall}>✕ Exit Fullscreen</button>
+                  </div>
+                )}
+                <Plot
+                  data={results.fig_plot2.data}
+                  layout={{
+                    ...results.fig_plot2.layout,
+                    height: fullscreenPlot === "plot2" ? window.innerHeight - 90 : 620,
+                  }}
+                  config={getPlotConfig("plot2")}
+                  style={{ width: "100%" }}
+                  useResizeHandler
+                />
               </div>
             )}
 
@@ -759,3 +813,11 @@ const box = { background: "#ffffff", padding: 14, borderRadius: 8, border: "1px 
 const metricCard = { background: "#f8fafc", padding: 12, borderRadius: 6, border: "1px solid #e2e8f0" };
 const btnPrimary = { width: "100%", marginTop: 12, padding: "10px 14px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 };
 const btnSmall = { padding: "6px 10px", background: "#e2e8f0", color: "#0f172a", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600, fontSize: 12 };
+const fullscreenBox = {
+  position: "fixed",
+  inset: 0,
+  zIndex: 9999,
+  background: "#ffffff",
+  padding: 20,
+  overflowY: "auto",
+};
