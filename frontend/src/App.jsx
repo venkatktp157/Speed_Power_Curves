@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Plotly from "plotly.js-dist-min";
 import createPlotlyComponent from "react-plotly.js/factory";
 import * as XLSX from "xlsx";
 
 const Plot = createPlotlyComponent(Plotly);
-const API_URL = import.meta.env.VITE_API_URL || "";
+const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const API_URL = import.meta.env.VITE_API_URL || (isLocalHost ? "http://127.0.0.1:8000" : "");
 
 const DEFAULT_MODE1_ROWS = [
   { Speed_STW_kn: 14.5, P_Trial_kW: 6450, PMB_Model_Ballast_kW: 6385, PMD_Model_Design_kW: 7377, PMS_Model_Scantling_kW: 8330 },
@@ -680,12 +681,14 @@ export default function App() {
                 </div>
               )}
               <Plot
+                key={`p1-${fullscreenPlot === "plot1"}`}
                 data={results.fig_plot1.data}
                 layout={{
                   ...results.fig_plot1.layout,
+                  autosize: true,
                   height: fullscreenPlot === "plot1" ? window.innerHeight - 90 : 620,
                 }}
-                config={getPlotConfig("plot1")}
+                config={plot1Config}
                 style={{ width: "100%" }}
                 useResizeHandler
               />
@@ -703,12 +706,14 @@ export default function App() {
                   </div>
                 )}
                 <Plot
+                  key={`p2-${fullscreenPlot === "plot2"}`}
                   data={results.fig_plot2.data}
                   layout={{
                     ...results.fig_plot2.layout,
+                    autosize: true,
                     height: fullscreenPlot === "plot2" ? window.innerHeight - 90 : 620,
                   }}
-                  config={getPlotConfig("plot2")}
+                  config={plot2Config}
                   style={{ width: "100%" }}
                   useResizeHandler
                 />
