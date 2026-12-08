@@ -108,17 +108,17 @@ export default function App() {
   const [calibResult, setCalibResult] = useState(null);
   const [results, setResults] = useState(null);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState("iso_speed");
+  const [activeTab, setActiveTab] = useState("iso_speed");  
 
   const [fullscreenPlot, setFullscreenPlot] = useState(null); // "plot1" | "plot2" | null
 
-  const getPlotConfig = (plotKey) => ({
+  const plot1Config = useMemo(() => ({
     responsive: true,
     displayModeBar: true,
     displaylogo: false,
     toImageButtonOptions: {
       format: "png",
-      filename: `${cfg.vessel_name.replace(/\s+/g, "_")}_${plotKey}`,
+      filename: `${cfg.vessel_name.replace(/\s+/g, "_")}_plot1`,
       height: 850,
       width: 1300,
       scale: 2,
@@ -127,14 +127,42 @@ export default function App() {
       {
         name: "View fullscreen",
         icon: {
-          width: 24,
-          height: 24,
-          path: "M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4z",
+          width: 1000,
+          height: 1000,
+          ascent: 850,
+          descent: -150,
+          path: "M125 850h250v-85H210v-165h-85v250zm500 0h250V600h-85v165H625v85zM125 350h85V185h165v-85H125v250zm750 0V100H625v85h165v165h85z",
         },
-        click: () => setFullscreenPlot((prev) => (prev === plotKey ? null : plotKey)),
+        click: () => setFullscreenPlot((prev) => (prev === "plot1" ? null : "plot1")),
       },
     ],
-  });
+  }), [cfg.vessel_name]);
+
+  const plot2Config = useMemo(() => ({
+    responsive: true,
+    displayModeBar: true,
+    displaylogo: false,
+    toImageButtonOptions: {
+      format: "png",
+      filename: `${cfg.vessel_name.replace(/\s+/g, "_")}_plot2`,
+      height: 850,
+      width: 1300,
+      scale: 2,
+    },
+    modeBarButtonsToAdd: [
+      {
+        name: "View fullscreen",
+        icon: {
+          width: 1000,
+          height: 1000,
+          ascent: 850,
+          descent: -150,
+          path: "M125 850h250v-85H210v-165h-85v250zm500 0h250V600h-85v165H625v85zM125 350h85V185h165v-85H125v250zm750 0V100H625v85h165v165h85z",
+        },
+        click: () => setFullscreenPlot((prev) => (prev === "plot2" ? null : "plot2")),
+      },
+    ],
+  }), [cfg.vessel_name]);
 
   const runCalculation = async (currentCfg = cfg) => {
     setError("");
