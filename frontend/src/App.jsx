@@ -112,6 +112,16 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("iso_speed");  
 
   const [fullscreenPlot, setFullscreenPlot] = useState(null); // "plot1" | "plot2" | null
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setFullscreenPlot(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const fullscreenSvg =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4z"/></svg>';
 
   const plot1Config = useMemo(() => ({
     responsive: true,
@@ -127,11 +137,7 @@ export default function App() {
     modeBarButtonsToAdd: [
       {
         name: "View fullscreen",
-        icon: {
-          width: 24,
-          height: 24,
-          path: "M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4z",
-        },
+        icon: { svg: fullscreenSvg },
         click: () => setFullscreenPlot((prev) => (prev === "plot1" ? null : "plot1")),
       },
     ],
@@ -151,11 +157,7 @@ export default function App() {
     modeBarButtonsToAdd: [
       {
         name: "View fullscreen",
-        icon: {
-          width: 24,
-          height: 24,
-          path: "M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4z",
-        },
+        icon: { svg: fullscreenSvg },
         click: () => setFullscreenPlot((prev) => (prev === "plot2" ? null : "plot2")),
       },
     ],
@@ -670,25 +672,24 @@ export default function App() {
         {/* STEP 3A & 3B: DUAL PLOTS */}
         {results && (
           <>
-            <div style={fullscreenPlot === "plot1" ? fullscreenBox : { ...box, marginBottom: 20 }}>
-              {fullscreenPlot === "plot1" && (
-                <button
-                  onClick={() => setFullscreenPlot(null)}
-                  style={exitFullscreenBtn}
-                >
-                  ✕ Exit Fullscreen
-                </button>
-              )}
+            <div style={fullscreenPlot === "plot1" ? fullscreenBox : { ...box, marginBottom: 20, position: "relative" }}>
+              <button
+                onClick={() => setFullscreenPlot(fullscreenPlot === "plot1" ? null : "plot1")}
+                style={fullscreenPlot === "plot1" ? exitFullscreenBtn : enterFullscreenBtn}
+              >
+                {fullscreenPlot === "plot1" ? "✕ Exit Fullscreen (Esc)" : "⛶ Fullscreen"}
+              </button>
               <Plot
                 key={`p1-${fullscreenPlot === "plot1"}`}
                 data={results.fig_plot1.data}
                 layout={{
                   ...results.fig_plot1.layout,
                   autosize: true,
-                  height: fullscreenPlot === "plot1" ? window.innerHeight - 90 : 620,
+                  width: undefined,
+                  height: fullscreenPlot === "plot1" ? window.innerHeight - 60 : 620,
                 }}
                 config={plot1Config}
-                style={{ width: "100%" }}
+                style={{ width: "100%", height: "100%" }}
                 useResizeHandler
               />
             </div>
@@ -698,25 +699,24 @@ export default function App() {
                 ⚠️ Plot 1 and Plot 2 share identical settings—duplicate plot skipped. Adjust Plot 1 or Plot 2 in the sidebar to compare.
               </div>
             ) : (
-              <div style={fullscreenPlot === "plot2" ? fullscreenBox : { ...box, marginBottom: 20 }}>
-                {fullscreenPlot === "plot2" && (
-                  <button
-                    onClick={() => setFullscreenPlot(null)}
-                    style={exitFullscreenBtn}
-                  >
-                    ✕ Exit Fullscreen
-                  </button>
-                )}
+              <div style={fullscreenPlot === "plot2" ? fullscreenBox : { ...box, marginBottom: 20, position: "relative" }}>
+                <button
+                  onClick={() => setFullscreenPlot(fullscreenPlot === "plot2" ? null : "plot2")}
+                  style={fullscreenPlot === "plot2" ? exitFullscreenBtn : enterFullscreenBtn}
+                >
+                  {fullscreenPlot === "plot2" ? "✕ Exit Fullscreen (Esc)" : "⛶ Fullscreen"}
+                </button>
                 <Plot
                   key={`p2-${fullscreenPlot === "plot2"}`}
                   data={results.fig_plot2.data}
                   layout={{
                     ...results.fig_plot2.layout,
                     autosize: true,
-                    height: fullscreenPlot === "plot2" ? window.innerHeight - 90 : 620,
+                    width: undefined,
+                    height: fullscreenPlot === "plot2" ? window.innerHeight - 60 : 620,
                   }}
                   config={plot2Config}
-                  style={{ width: "100%" }}
+                  style={{ width: "100%", height: "100%" }}
                   useResizeHandler
                 />
               </div>
@@ -870,4 +870,18 @@ const exitFullscreenBtn = {
   fontWeight: 700,
   fontSize: 13,
   boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+};
+const enterFullscreenBtn = {
+  position: "absolute",
+  top: 12,
+  left: 14,
+  zIndex: 20,
+  padding: "5px 10px",
+  background: "#f1f5f9",
+  color: "#0f172a",
+  border: "1px solid #cbd5e1",
+  borderRadius: 6,
+  cursor: "pointer",
+  fontWeight: 600,
+  fontSize: 12,
 };
