@@ -128,11 +128,9 @@ export default function App() {
       {
         name: "View fullscreen",
         icon: {
-          width: 1000,
-          height: 1000,
-          ascent: 850,
-          descent: -150,
-          path: "M125 850h250v-85H210v-165h-85v250zm500 0h250V600h-85v165H625v85zM125 350h85V185h165v-85H125v250zm750 0V100H625v85h165v165h85z",
+          width: 24,
+          height: 24,
+          path: "M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4z",
         },
         click: () => setFullscreenPlot((prev) => (prev === "plot1" ? null : "plot1")),
       },
@@ -154,11 +152,9 @@ export default function App() {
       {
         name: "View fullscreen",
         icon: {
-          width: 1000,
-          height: 1000,
-          ascent: 850,
-          descent: -150,
-          path: "M125 850h250v-85H210v-165h-85v250zm500 0h250V600h-85v165H625v85zM125 350h85V185h165v-85H125v250zm750 0V100H625v85h165v165h85z",
+          width: 24,
+          height: 24,
+          path: "M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4z",
         },
         click: () => setFullscreenPlot((prev) => (prev === "plot2" ? null : "plot2")),
       },
@@ -676,9 +672,12 @@ export default function App() {
           <>
             <div style={fullscreenPlot === "plot1" ? fullscreenBox : { ...box, marginBottom: 20 }}>
               {fullscreenPlot === "plot1" && (
-                <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-                  <button onClick={() => setFullscreenPlot(null)} style={btnSmall}>✕ Exit Fullscreen</button>
-                </div>
+                <button
+                  onClick={() => setFullscreenPlot(null)}
+                  style={exitFullscreenBtn}
+                >
+                  ✕ Exit Fullscreen
+                </button>
               )}
               <Plot
                 key={`p1-${fullscreenPlot === "plot1"}`}
@@ -701,9 +700,12 @@ export default function App() {
             ) : (
               <div style={fullscreenPlot === "plot2" ? fullscreenBox : { ...box, marginBottom: 20 }}>
                 {fullscreenPlot === "plot2" && (
-                  <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-                    <button onClick={() => setFullscreenPlot(null)} style={btnSmall}>✕ Exit Fullscreen</button>
-                  </div>
+                  <button
+                    onClick={() => setFullscreenPlot(null)}
+                    style={exitFullscreenBtn}
+                  >
+                    ✕ Exit Fullscreen
+                  </button>
                 )}
                 <Plot
                   key={`p2-${fullscreenPlot === "plot2"}`}
@@ -853,4 +855,19 @@ const fullscreenBox = {
   background: "#ffffff",
   padding: 20,
   overflowY: "auto",
+};
+const exitFullscreenBtn = {
+  position: "fixed",
+  top: 14,
+  left: 18,
+  zIndex: 10000,
+  padding: "8px 14px",
+  background: "#0f172a",
+  color: "#ffffff",
+  border: "none",
+  borderRadius: 6,
+  cursor: "pointer",
+  fontWeight: 700,
+  fontSize: 13,
+  boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
 };
